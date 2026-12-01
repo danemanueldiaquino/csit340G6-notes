@@ -1,4 +1,5 @@
 import express from 'express'
+import cors from 'cors'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
@@ -7,7 +8,8 @@ const supabase = createClient(
 )
  
 const app = express()
- 
+app.use(cors({ origin: 'http://localhost:5173' }))
+
 app.get('/notes', (req, res) => {
   res.json([
     { id: 1, title: 'Hello from the server', body: 'This note is written in server.js.' },
