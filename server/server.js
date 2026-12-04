@@ -10,7 +10,7 @@ app.use(express.json())
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
-  process.env.SUPABASE_KEY
+  process.env.SUPABASE_SECRET_KEY
 )
 
 app.get('/notes', async (req, res) => {
@@ -42,8 +42,26 @@ app.post('/notes', async (req, res) => {
   res.status(201).json(data)
 })
 
-app.listen(3000, (error) => {
-  if (error) throw error
+app.delete('/notes/:id', async (req, res) => {
+  const { id } = req.params
 
+  const { error } = await supabase
+    .from('notes')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    return res.status(500).json({ error: error.message })
+  }
+
+  res.status(204).end()
+})
+
+const server = app.listen(3000, () => {
   console.log('Server running on http://localhost:3000')
+})
+
+server.on('error', (error) => {
+  console.error('Server failed to start:', error.message)
+  process.exitCode = 1
 })
